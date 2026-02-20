@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
+import { CheckCircle2 } from 'lucide-react'
 
 export default function FinalCTA() {
   const sectionRef = useRef<HTMLDivElement>(null)
@@ -106,7 +107,7 @@ export default function FinalCTA() {
               <button type="submit" className="btn-primary flex-shrink-0">
                 Request Access
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
             </motion.form>
@@ -121,7 +122,7 @@ export default function FinalCTA() {
                 className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl"
                 style={{ background: 'rgba(255,196,0,0.15)', border: '1px solid rgba(255,196,0,0.3)' }}
               >
-                ✅
+                <CheckCircle2 className="w-8 h-8 text-green-400" />
               </div>
               <p className="text-lg font-semibold text-white">You&apos;re on the list!</p>
               <p className="text-sm text-text-secondary">We&apos;ll reach out at <span className="text-yellow-DEFAULT">{email}</span> when your batch is ready.</p>
@@ -132,19 +133,19 @@ export default function FinalCTA() {
           <div className="flex flex-wrap justify-center gap-6 text-xs text-text-secondary">
             <span className="flex items-center gap-1.5">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M2 6l3 3 5-5" stroke="#22C55E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M2 6l3 3 5-5" stroke="#22C55E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               No spam, ever
             </span>
             <span className="flex items-center gap-1.5">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M2 6l3 3 5-5" stroke="#22C55E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M2 6l3 3 5-5" stroke="#22C55E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               Cancel anytime
             </span>
             <span className="flex items-center gap-1.5">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M2 6l3 3 5-5" stroke="#22C55E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M2 6l3 3 5-5" stroke="#22C55E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               Free pilot program
             </span>

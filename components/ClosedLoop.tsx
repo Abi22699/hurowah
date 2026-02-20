@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
+import { Database, Radio, Bot, BrainCircuit, Car, Wrench, Infinity, Zap, TrendingUp } from 'lucide-react'
 
 function ClosedLoopCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const animRef = useRef<number>(0)
+  const [layout, setLayout] = useState<any>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -13,33 +15,59 @@ function ClosedLoopCanvas() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
+    const getLayout = (W: number, H: number) => {
+      const cx = W / 2
+      const cy = H / 2
+      const loopR = Math.min(W, H) * 0.35
+
+      const loopNodes = [
+        { label: 'Tank', icon: Database, color: '#3B82F6', desc: 'Water storage' },
+        { label: 'Sensor', icon: Radio, color: '#06B6D4', desc: 'Real-time data' },
+        { label: 'AI Engine', icon: Bot, color: '#FFC400', desc: 'Intelligence' },
+        { label: 'Prediction', icon: BrainCircuit, color: '#8B5CF6', desc: 'Forecasting' },
+        { label: 'Dispatch', icon: Car, color: '#F59E0B', desc: 'Vendor alert' },
+        { label: 'Repair', icon: Wrench, color: '#10B981', desc: 'Resolution' },
+      ]
+
+      const nodesWithPos = loopNodes.map((node, i) => {
+        const angle = (i / loopNodes.length) * Math.PI * 2 - Math.PI / 2
+        return {
+          ...node,
+          x: cx + Math.cos(angle) * loopR,
+          y: cy + Math.sin(angle) * loopR,
+          angle
+        }
+      })
+
+      return { loopNodes: nodesWithPos, cx, cy, loopR }
+    }
+
     const resize = () => {
       const dpr = window.devicePixelRatio || 1
       canvas.width = canvas.offsetWidth * dpr
       canvas.height = canvas.offsetHeight * dpr
       ctx.scale(dpr, dpr)
+
+      const newLayout = getLayout(canvas.offsetWidth, canvas.offsetHeight)
+      setLayout(newLayout)
+      layoutRef.current = newLayout
     }
+
+    // Use ref for animation loop
+    const layoutRef = { current: getLayout(canvas.offsetWidth, canvas.offsetHeight) }
+
     resize()
     window.addEventListener('resize', resize)
 
-    // Loop nodes in circular order
-    const loopNodes = [
-      { label: 'Tank', icon: '🛢️', color: '#3B82F6', desc: 'Water storage' },
-      { label: 'Sensor', icon: '📡', color: '#06B6D4', desc: 'Real-time data' },
-      { label: 'AI Engine', icon: '🤖', color: '#FFC400', desc: 'Intelligence' },
-      { label: 'Prediction', icon: '🔮', color: '#8B5CF6', desc: 'Forecasting' },
-      { label: 'Dispatch', icon: '🚗', color: '#F59E0B', desc: 'Vendor alert' },
-      { label: 'Repair', icon: '🔧', color: '#10B981', desc: 'Resolution' },
-    ]
-
     // Particles on the loop
     const particles: Array<{ t: number; speed: number; size: number; color: string }> = []
+    const colors = ['#3B82F6', '#06B6D4', '#FFC400', '#8B5CF6', '#F59E0B', '#10B981']
     for (let i = 0; i < 20; i++) {
       particles.push({
         t: Math.random(),
         speed: 0.0015 + Math.random() * 0.001,
         size: 2 + Math.random() * 2,
-        color: loopNodes[Math.floor(Math.random() * loopNodes.length)].color,
+        color: colors[Math.floor(Math.random() * colors.length)],
       })
     }
 
@@ -47,9 +75,7 @@ function ClosedLoopCanvas() {
       const time = timestamp / 1000
       const W = canvas.offsetWidth
       const H = canvas.offsetHeight
-      const cx = W / 2
-      const cy = H / 2
-      const loopR = Math.min(W, H) * 0.35
+      const { loopNodes, cx, cy, loopR } = layoutRef.current
 
       ctx.clearRect(0, 0, W, H)
 
@@ -72,7 +98,7 @@ function ClosedLoopCanvas() {
 
       // Draw arrows along loop
       for (let i = 0; i < loopNodes.length; i++) {
-        const a1 = (i / loopNodes.length) * Math.PI * 2 - Math.PI / 2
+        // Position arrows halfway between nodes
         const a2 = ((i + 0.5) / loopNodes.length) * Math.PI * 2 - Math.PI / 2
         const ax = cx + Math.cos(a2) * loopR
         const ay = cy + Math.sin(a2) * loopR
@@ -94,7 +120,7 @@ function ClosedLoopCanvas() {
       }
 
       // Draw glow arc segments between nodes
-      loopNodes.forEach((node, i) => {
+      loopNodes.forEach((node: any, i: number) => {
         const a1 = (i / loopNodes.length) * Math.PI * 2 - Math.PI / 2
         const a2 = ((i + 0.85) / loopNodes.length) * Math.PI * 2 - Math.PI / 2
         const segPulse = (Math.sin(time * 0.8 + i * 0.5) + 1) / 2
@@ -131,13 +157,11 @@ function ClosedLoopCanvas() {
         ctx.fill()
       })
 
-      // Draw node circles & labels
-      loopNodes.forEach((node, i) => {
-        const angle = (i / loopNodes.length) * Math.PI * 2 - Math.PI / 2
-        const nx = cx + Math.cos(angle) * loopR
-        const ny = cy + Math.sin(angle) * loopR
+      // Draw node circles only (icons are DOM)
+      loopNodes.forEach((node: any, i: number) => {
+        const nx = node.x
+        const ny = node.y
         const pulse = (Math.sin(time * 1.2 + i * 0.8) + 1) / 2
-
         const c = { r: parseInt(node.color.slice(1, 3), 16), g: parseInt(node.color.slice(3, 5), 16), b: parseInt(node.color.slice(5, 7), 16) }
 
         // Node outer glow
@@ -157,23 +181,6 @@ function ClosedLoopCanvas() {
         ctx.strokeStyle = node.color
         ctx.lineWidth = 2
         ctx.stroke()
-
-        // Icon
-        ctx.font = '13px Arial'
-        ctx.textAlign = 'center'
-        ctx.fillText(node.icon, nx, ny + 5)
-
-        // Label outside
-        const labelDist = loopR + 42
-        const lx = cx + Math.cos(angle) * labelDist
-        const ly = cy + Math.sin(angle) * labelDist
-        ctx.fillStyle = 'rgba(255,255,255,0.75)'
-        ctx.font = '600 10px Inter, sans-serif'
-        ctx.textAlign = 'center'
-        ctx.fillText(node.label, lx, ly)
-        ctx.fillStyle = 'rgba(155,165,185,0.6)'
-        ctx.font = '400 8px Inter, sans-serif'
-        ctx.fillText(node.desc, lx, ly + 13)
       })
 
       // Center "CLOSED LOOP" text
@@ -209,7 +216,28 @@ function ClosedLoopCanvas() {
     }
   }, [])
 
-  return <canvas ref={canvasRef} className="w-full h-full" style={{ display: 'block' }} />
+  return (
+    <div className="relative w-full h-full">
+      <canvas ref={canvasRef} className="w-full h-full block" />
+      {layout && layout.loopNodes.map((node: any, i: number) => (
+        <div
+          key={i}
+          className="absolute flex flex-col items-center justify-center transform -translate-x-1/2 -translate-y-1/2"
+          style={{ left: node.x, top: node.y }}
+        >
+          {/* Icon overlay */}
+          <div className="w-10 h-10 flex items-center justify-center -mt-8">
+            <node.icon className="w-5 h-5" style={{ color: node.color }} />
+          </div>
+          {/* Labels moved to DOM for crispness */}
+          <div className="absolute top-6 left-0 right-0 flex flex-col items-center whitespace-nowrap pt-2">
+            <span className="text-[10px] font-bold text-white/90">{node.label}</span>
+            <span className="text-[9px] text-white/50">{node.desc}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export default function ClosedLoop() {
@@ -217,9 +245,9 @@ export default function ClosedLoop() {
   const isInView = useInView(sectionRef, { once: true, margin: '-80px' })
 
   const features = [
-    { icon: '♾️', title: 'Continuous Intelligence', desc: 'Every data point feeds the AI loop, making predictions smarter over time.' },
-    { icon: '⚡', title: 'Zero Manual Steps', desc: 'From anomaly to resolution — fully automated with vendor dispatch.' },
-    { icon: '📈', title: 'Self-Improving Platform', desc: 'Each resolution teaches the AI, reducing future failures proactively.' },
+    { icon: Infinity, title: 'Continuous Intelligence', desc: 'Every data point feeds the AI loop, making predictions smarter over time.' },
+    { icon: Zap, title: 'Zero Manual Steps', desc: 'From anomaly to resolution — fully automated with vendor dispatch.' },
+    { icon: TrendingUp, title: 'Self-Improving Platform', desc: 'Each resolution teaches the AI, reducing future failures proactively.' },
   ]
 
   return (
@@ -288,7 +316,7 @@ export default function ClosedLoop() {
                 transition={{ delay: 0.3 + i * 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 className="glass-card p-6 flex gap-4 group"
               >
-                <span className="text-3xl flex-shrink-0 mt-0.5">{feat.icon}</span>
+                <span className="text-3xl flex-shrink-0 mt-0.5"><feat.icon className="w-8 h-8 text-white" /></span>
                 <div>
                   <h3 className="text-base font-bold text-white mb-2">{feat.title}</h3>
                   <p className="text-sm text-text-secondary leading-relaxed">{feat.desc}</p>

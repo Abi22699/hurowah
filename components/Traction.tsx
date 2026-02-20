@@ -2,6 +2,7 @@
 
 import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
+import { Users, Building2, Droplets } from 'lucide-react'
 
 const metrics = [
   {
@@ -9,21 +10,21 @@ const metrics = [
     label: 'Waitlist Members',
     sublabel: 'and growing daily',
     color: '#FFC400',
-    icon: '👥',
+    icon: Users,
   },
   {
     value: '8',
     label: 'Pilot Deployments',
     sublabel: 'across residential & commercial',
     color: '#3B82F6',
-    icon: '🏗️',
+    icon: Building2,
   },
   {
     value: '40%',
     label: 'Water Saved',
     sublabel: 'average in pilot sites',
     color: '#06B6D4',
-    icon: '💧',
+    icon: Droplets,
   },
 ]
 
@@ -94,7 +95,7 @@ export default function Traction() {
               transition={{ delay: i * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="glass-card p-6 text-center group flex flex-col items-center gap-3"
             >
-              <span className="text-3xl">{m.icon}</span>
+              <m.icon className="w-10 h-10 mb-2" style={{ color: m.color }} />
               <span
                 className="text-4xl md:text-5xl font-black tracking-tight"
                 style={{ color: m.color }}
@@ -124,7 +125,7 @@ export default function Traction() {
               <div className="flex gap-1">
                 {[...Array(5)].map((_, si) => (
                   <svg key={si} width="14" height="14" viewBox="0 0 14 14" fill="#FFC400">
-                    <path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.4l-3.7 1.9.7-4.1L1 5.3l4.2-.7L7 1z"/>
+                    <path d="M7 1l1.8 3.6L13 5.3l-3 2.9.7 4.1L7 10.4l-3.7 1.9.7-4.1L1 5.3l4.2-.7L7 1z" />
                   </svg>
                 ))}
               </div>

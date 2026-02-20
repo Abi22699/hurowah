@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
+import { Droplets, Coins, Search, Zap, BrainCircuit, AlertTriangle, TrendingUp } from 'lucide-react'
 
 /* ── Animated Line Chart ── */
 function AnimatedChart() {
@@ -180,10 +181,10 @@ function Counter({ end, suffix = '', prefix = '' }: { end: number; suffix?: stri
 }
 
 const insights = [
-  { label: 'Water Saved', value: 40, suffix: '%', color: '#3B82F6', icon: '💧' },
-  { label: 'Cost Reduction', value: 35, suffix: '%', color: '#FFC400', icon: '💰' },
-  { label: 'Leaks Detected', value: 98, suffix: '%', color: '#06B6D4', icon: '🔍' },
-  { label: 'Uptime', value: 99.9, suffix: '%', color: '#FFC400', icon: '⚡' },
+  { label: 'Water Saved', value: 40, suffix: '%', color: '#3B82F6', icon: Droplets },
+  { label: 'Cost Reduction', value: 35, suffix: '%', color: '#FFC400', icon: Coins },
+  { label: 'Leaks Detected', value: 98, suffix: '%', color: '#06B6D4', icon: Search },
+  { label: 'Uptime', value: 99.9, suffix: '%', color: '#FFC400', icon: Zap },
 ]
 
 export default function WaterWise() {
@@ -317,7 +318,7 @@ export default function WaterWise() {
                   transition={{ delay: 0.4 + i * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                   className="glass-card p-5 flex flex-col gap-2 group"
                 >
-                  <span className="text-xl">{item.icon}</span>
+                  <item.icon className="w-8 h-8 mb-2" style={{ color: item.color }} />
                   <p className="text-2xl font-bold text-white tracking-tight">
                     <Counter end={Math.floor(item.value)} suffix={item.suffix} />
                   </p>
@@ -329,9 +330,9 @@ export default function WaterWise() {
 
             <div className="flex flex-col gap-3">
               {[
-                { icon: '🔮', title: 'Predictive Depletion Forecasts', desc: '94% accurate tank empty time prediction' },
-                { icon: '🚨', title: 'Leak & Anomaly Detection', desc: 'ML-powered spike analysis catches issues instantly' },
-                { icon: '📈', title: 'Historical Trend Analysis', desc: 'Weekly and monthly consumption reports' },
+                { icon: BrainCircuit, title: 'Predictive Depletion Forecasts', desc: '94% accurate tank empty time prediction' },
+                { icon: AlertTriangle, title: 'Leak & Anomaly Detection', desc: 'ML-powered spike analysis catches issues instantly' },
+                { icon: TrendingUp, title: 'Historical Trend Analysis', desc: 'Weekly and monthly consumption reports' },
               ].map((item, i) => (
                 <motion.div
                   key={i}
@@ -340,7 +341,7 @@ export default function WaterWise() {
                   transition={{ delay: 0.5 + i * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                   className="flex items-start gap-4 p-4 rounded-xl group hover:bg-white/[0.03] transition-colors"
                 >
-                  <span className="text-lg flex-shrink-0 mt-0.5">{item.icon}</span>
+                  <item.icon className="w-6 h-6 flex-shrink-0 mt-0.5 text-blue-400" />
                   <div>
                     <p className="text-sm font-semibold text-white mb-0.5">{item.title}</p>
                     <p className="text-xs text-text-secondary">{item.desc}</p>

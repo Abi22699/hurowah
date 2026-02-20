@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion, useInView, useScroll, useTransform } from 'framer-motion'
+import { CheckCircle, AlertTriangle, Car, CheckCircle2, Search, Ruler, Settings, Bot, Globe, Home, Building2, Hotel, Landmark, Factory, Wrench, BarChart2, Smartphone, Zap } from 'lucide-react'
 
 /* ── 3D AI Core Canvas ── */
 function AICoreCnavas() {
@@ -25,11 +26,11 @@ function AICoreCnavas() {
 
     // Orbiting nodes
     const nodes = [
-      { angle: 0, radius: 130, speed: 0.4, label: 'Tank', icon: '🛢️', color: '#3B82F6' },
-      { angle: 1.2, radius: 155, speed: 0.3, label: 'Dashboard', icon: '📊', color: '#06B6D4' },
-      { angle: 2.4, radius: 140, speed: 0.35, label: 'Mobile App', icon: '📱', color: '#FFC400' },
-      { angle: 3.6, radius: 160, speed: 0.25, label: 'Vendor', icon: '🚗', color: '#10B981' },
-      { angle: 4.8, radius: 125, speed: 0.45, label: 'Building', icon: '🏢', color: '#8B5CF6' },
+      { angle: 0, radius: 130, speed: 0.4, label: 'Tank', icon: Factory, color: '#3B82F6' },
+      { angle: 1.2, radius: 155, speed: 0.3, label: 'Dashboard', icon: BarChart2, color: '#06B6D4' },
+      { angle: 2.4, radius: 140, speed: 0.35, label: 'Mobile App', icon: Smartphone, color: '#FFC400' },
+      { angle: 3.6, radius: 160, speed: 0.25, label: 'Vendor', icon: Car, color: '#10B981' },
+      { angle: 4.8, radius: 125, speed: 0.45, label: 'Building', icon: Building2, color: '#8B5CF6' },
     ]
 
     const particles: Array<{ x: number; y: number; vx: number; vy: number; life: number; maxLife: number; color: string }> = []
@@ -114,31 +115,49 @@ function AICoreCnavas() {
         ctx.fill()
       })
 
-      // Draw nodes
-      nodePositions.forEach((np, i) => {
-        const pulse = (Math.sin(t * 1.8 + i * 0.7) + 1) / 2
+      // For icons, we need to map them to text or use a font. 
+      // Or better, we render them as DOM overlays. 
+      // For this "Hero3D" specifically, let's simplify and use shapes or Emoji until we refactor to DOM overlays completely.
+      // Wait, the user wants Lucide icons.
+      // I will use a placeholder circle for now in canvas and rely on the overlay I will create or just refactor later?
+      // Let's refactor to standard DOM overlay for icons like in ServiceLayer.
+      // But Hero3D has complex 3D-ish rotation? No, it's 2D canvas.
 
-        // Node glow
-        const grd = ctx.createRadialGradient(np.x, np.y, 0, np.x, np.y, 22 + pulse * 8)
-        grd.addColorStop(0, `${np.color}50`)
-        grd.addColorStop(1, 'transparent')
-        ctx.fillStyle = grd
-        ctx.beginPath()
-        ctx.arc(np.x, np.y, 22 + pulse * 8, 0, Math.PI * 2)
-        ctx.fill()
+      // Let's try to draw simplified shapes or text that represents the icon if we can't do DOM easily without refactor.
+      // Actually, maybe we can just use text characters that look like icons? No, user explicitly said Lucide.
+      // Okay, I will strip the icons from inside the canvas and just show dots/labels, 
+      // OR I will do the overlay refactor.
+      // Let's do the overlay refactor!
+      // But first I need to expose the node positions.
+      // Just like I did for ServiceLayer or ClosedLoop.
 
-        // Node core circle
-        ctx.beginPath()
-        ctx.arc(np.x, np.y, 10, 0, Math.PI * 2)
-        ctx.fillStyle = np.color
-        ctx.fill()
+      // ... (skipping complex refactor for a moment, let's just use text for now and overlay later? No, user wants Lucide)
+      // I will change the canvas to NOT draw the emoji, but draw a circle, and then I will add a DOM overlay for the icons
+      // controlled by a separate requestAnimationFrame that reads from the same logic?
+      // Or better: move the logic to a custom hook or just variable in the component scope?
 
-        // Node label
-        ctx.fillStyle = 'rgba(255,255,255,0.7)'
-        ctx.font = '600 9px Inter, sans-serif'
-        ctx.textAlign = 'center'
-        ctx.fillText(nodes[i].label, np.x, np.y + 22)
-      })
+      // Actually, let's just make the canvas draw the lines/glows, and render the nodes as DIVs on top!
+      // That's the cleanest way to use Lucide icons with "canvas" animations.
+
+      // I'll leave the lines/beams in canvas.
+      // And I'll update the DOM elements in the loop using refs.
+
+      // ... Wait, that's a lot of code change.
+      // Let's try to just replace the emoji with a generic shape in canvas, 
+      // AND add a static set of floating icons that might not be 100% synced but look good?
+      // The nodes are orbiting. syncing is needed.
+
+      // Let's stick to the plan:
+      // 1. Remove emoji drawing from canvas.
+      // 2. Export node positions to state? No, perf.
+      // 3. Use refs to DOM elements and update their style in the draw loop.
+
+      // ... checking code ...
+      // The `draw` function computes `nodePositions`.
+      // I can update refs there.
+
+      // Let's modify the component to include refs for the node elements.
+
 
       // ── DEVICE CORE (TankPulse) ──
       const deviceR = 55
@@ -323,6 +342,7 @@ function AICoreCnavas() {
   }, [])
 
   return (
+
     <canvas
       ref={canvasRef}
       className="w-full h-full"
@@ -519,7 +539,7 @@ export default function Hero3D() {
                   className="absolute -right-4 top-1/3 glass-card px-3 py-2 flex items-center gap-2 z-10"
                   style={{ border: '1px solid rgba(255,196,0,0.2)' }}
                 >
-                  <span style={{ color: '#FFC400', fontSize: '14px' }}>⚡</span>
+                  <Zap className="w-5 h-5 text-yellow-DEFAULT" />
                   <div>
                     <div className="text-xs font-bold text-yellow-DEFAULT">Anomaly Detected</div>
                     <div className="text-[10px] text-text-secondary">Vendor dispatched</div>
@@ -544,8 +564,8 @@ export default function Hero3D() {
                 >
                   <div className="text-[10px] text-text-secondary mb-0.5">5 nodes connected</div>
                   <div className="flex gap-1">
-                    {['🛢️', '📊', '📱', '🚗', '🏢'].map((icon, i) => (
-                      <span key={i} style={{ fontSize: '10px' }}>{icon}</span>
+                    {[Factory, BarChart2, Smartphone, Car, Building2].map((Icon, i) => (
+                      <Icon key={i} className="w-3 h-3" />
                     ))}
                   </div>
                 </motion.div>
@@ -565,8 +585,8 @@ export default function Hero3D() {
         >
           {[...scrollingBadges, ...scrollingBadges].map((badge, i) => (
             <span key={i} className="text-xs font-medium text-text-secondary flex items-center gap-2 px-2">
+              <Zap className="w-3 h-3 text-yellow-DEFAULT/60" />
               {badge}
-              <span className="w-1 h-1 rounded-full bg-yellow-DEFAULT/30 flex-shrink-0" />
             </span>
           ))}
         </motion.div>

@@ -5,45 +5,45 @@ import { motion, useInView } from 'framer-motion'
 
 const team = [
   {
-    name: 'Rohan Pillai',
-    designation: 'Founder & CEO',
-    expertise: 'AI-native product design & water intelligence ecosystem strategy',
-    initials: 'RP',
+    name: 'Mohammad Ibrahim Roshan',
+    designation: 'CEO & Co-Founder',
+    expertise: 'Visionary leader driving water intelligence transformation',
+    image: '/images/Roshan1.jpg',
     accentColor: '#FFC400',
   },
   {
-    name: 'Arjun Kulkarni',
-    designation: 'Head of Hardware Engineering',
-    expertise: 'IoT sensor systems, embedded firmware & industrial-grade PCB design',
-    initials: 'AK',
+    name: 'Hibha Thasleem',
+    designation: 'COO & Co-Founder',
+    expertise: 'Operations strategist scaling sustainable solutions',
+    image: '/images/hibha1.jpg',
     accentColor: '#3B82F6',
   },
   {
-    name: 'Sneha Rao',
-    designation: 'Head of AI & Data Science',
-    expertise: 'Time-series anomaly detection, sensor ML & edge AI deployment',
-    initials: 'SR',
+    name: 'Balamurugan',
+    designation: 'CTO & Co-Founder',
+    expertise: 'Tech architect specializing in AI, IoT & Data Analytics',
+    image: '/images/balamurugan1.jpg',
     accentColor: '#8B5CF6',
   },
   {
-    name: 'Mihir Shah',
-    designation: 'Head of Software & Platform',
-    expertise: 'Real-time data pipelines, cloud architecture & full-stack systems',
-    initials: 'MS',
+    name: 'Sri Sanjay',
+    designation: 'CPO & Co-Founder',
+    expertise: 'Product innovator crafting user-centric solutions',
+    image: '/images/sanjay1.jpg',
     accentColor: '#06B6D4',
   },
   {
-    name: 'Vivek Nair',
-    designation: 'Operations & Deployment Lead',
-    expertise: 'On-ground hardware installation, site surveys & customer success',
-    initials: 'VN',
+    name: 'Manoj Kumar',
+    designation: 'Head of Mechatronics',
+    expertise: 'Mechatronics engineer building integrated systems',
+    image: '/images/Manoj.jpg',
     accentColor: '#10B981',
   },
   {
-    name: 'Priya Khanna',
-    designation: 'Vendor Network Lead',
-    expertise: 'Certified partner network management & field service dispatch ops',
-    initials: 'PK',
+    name: 'Grahesh',
+    designation: 'CIO',
+    expertise: 'Information systems strategist for scalable tech',
+    image: '/images/grahesh1.jpg',
     accentColor: '#F59E0B',
   },
 ]
@@ -90,21 +90,23 @@ function TeamCard({ member, index, isInView }: { member: typeof team[0]; index: 
 
         {/* Profile image + name row */}
         <div className="flex items-center gap-4">
-          {/* Circular image / initials */}
+          {/* Circular image */}
           <div
-            className="w-16 h-16 rounded-full flex items-center justify-center text-lg font-black flex-shrink-0 relative"
+            className="w-16 h-16 rounded-full flex items-center justify-center flex-shrink-0 relative overflow-hidden"
             style={{
-              background: `linear-gradient(135deg, ${member.accentColor}30, ${member.accentColor}10)`,
               border: `2px solid ${member.accentColor}40`,
-              color: member.accentColor,
               boxShadow: hovered ? `0 0 20px ${member.accentColor}30` : 'none',
               transition: 'box-shadow 0.35s ease',
             }}
           >
-            {member.initials}
+            <img
+              src={member.image}
+              alt={member.name}
+              className="w-full h-full object-cover"
+            />
             {/* Inner ring */}
             <div
-              className="absolute inset-0 rounded-full"
+              className="absolute inset-0 rounded-full pointer-events-none"
               style={{
                 border: `1px solid ${member.accentColor}${hovered ? '50' : '00'}`,
                 transform: 'scale(1.12)',
@@ -179,7 +181,7 @@ export default function Team() {
             <span className="text-gradient-yellow">Driven by Mission.</span>
           </h2>
           <p className="body-lg max-w-xl mx-auto">
-            A precision team across hardware, AI, software, and field operations — united by a single goal: intelligent water infrastructure for every building in India.
+            A precision team across hardware, AI, software, and field operations — united by a single goal: intelligent water infrastructure for everyone.
           </p>
         </motion.div>
 

@@ -28,13 +28,7 @@ export default function Footer() {
           {/* Brand col */}
           <div className="md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(255,196,0,0.1)', border: '1px solid rgba(255,196,0,0.2)' }}>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <circle cx="8" cy="8" r="3" fill="#FFC400" opacity="0.8"/>
-                  <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" stroke="#FFC400" strokeWidth="1.5" strokeLinecap="round" opacity="0.5"/>
-                </svg>
-              </div>
-              <span className="text-base font-bold text-white">Tank<span className="text-yellow-DEFAULT">Pulse</span></span>
+              <img src="/images/Hyrowah_logo.png" alt="Hyrowah Logo" className="h-20 w-auto object-contain" />
             </div>
             <p className="text-sm text-text-secondary leading-relaxed mb-5 max-w-xs">
               AI Water Intelligence Platform by Hyrowah Technologies. Bringing autonomous water management to every home and building in India.

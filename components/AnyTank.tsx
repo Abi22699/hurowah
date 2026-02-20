@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
+import { Home, ArrowDownToLine, Factory, Building2, Sprout, Wheat, Landmark } from 'lucide-react'
 
 const tankTypes = [
   {
     id: 'overhead',
     label: 'Overhead Tank',
     desc: 'Residential rooftop tanks',
-    icon: '🏠',
+    icon: Home,
     color: '#3B82F6',
     shape: 'rect',
     material: 'Plastic · HDPE',
@@ -18,7 +19,7 @@ const tankTypes = [
     id: 'underground',
     label: 'Underground Sump',
     desc: 'Subterranean water storage',
-    icon: '⬇️',
+    icon: ArrowDownToLine,
     color: '#06B6D4',
     shape: 'sump',
     material: 'Concrete · RCC',
@@ -28,7 +29,7 @@ const tankTypes = [
     id: 'industrial',
     label: 'Industrial Tank',
     desc: 'Large-scale industrial storage',
-    icon: '🏭',
+    icon: Factory,
     color: '#FFC400',
     shape: 'cylinder',
     material: 'Steel · Stainless',
@@ -38,7 +39,7 @@ const tankTypes = [
     id: 'apartment',
     label: 'Apartment Complex',
     desc: 'Multi-unit residential systems',
-    icon: '🏢',
+    icon: Building2,
     color: '#8B5CF6',
     shape: 'tower',
     material: 'Concrete · RCC',
@@ -48,7 +49,7 @@ const tankTypes = [
     id: 'rural',
     label: 'Rural Storage',
     desc: 'Agricultural & rural storage',
-    icon: '🌱',
+    icon: Sprout,
     color: '#10B981',
     shape: 'dome',
     material: 'Plastic · Concrete',
@@ -407,7 +408,7 @@ export default function AnyTank() {
                 className="text-center"
               >
                 <h3 className="text-lg font-bold text-white mb-1">
-                  {active.icon} {active.label}
+                  <active.icon className="inline-block w-6 h-6 mr-2 mb-1" /> {active.label}
                 </h3>
                 <p className="text-sm text-text-secondary mb-2">{active.desc}</p>
                 <span
@@ -452,7 +453,7 @@ export default function AnyTank() {
                   />
                 )}
                 <div className="flex items-center gap-3 relative">
-                  <span className="text-xl">{tank.icon}</span>
+                  <tank.icon className="w-6 h-6" />
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-0.5">
                       <span className="text-sm font-bold text-white">{tank.label}</span>
@@ -503,18 +504,18 @@ export default function AnyTank() {
           className="flex flex-wrap justify-center gap-4 mt-16"
         >
           {[
-            { icon: '🏠', label: 'Residential' },
-            { icon: '🏢', label: 'Commercial' },
-            { icon: '🏭', label: 'Industrial' },
-            { icon: '🌾', label: 'Agricultural' },
-            { icon: '🏛️', label: 'Municipal' },
+            { icon: Home, label: 'Residential' },
+            { icon: Building2, label: 'Commercial' },
+            { icon: Factory, label: 'Industrial' },
+            { icon: Wheat, label: 'Agricultural' },
+            { icon: Landmark, label: 'Municipal' },
           ].map((chip, i) => (
             <span
               key={i}
               className="flex items-center gap-2 text-sm font-medium text-text-secondary px-4 py-2 rounded-full"
               style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}
             >
-              {chip.icon} {chip.label}
+              <chip.icon className="w-4 h-4" /> {chip.label}
             </span>
           ))}
         </motion.div>

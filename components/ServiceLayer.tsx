@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
+import { CheckCircle, AlertTriangle, Car, CheckCircle2, Search, Ruler, Settings, Bot, Globe, Home, Building2, Hotel, Landmark, Factory, Wrench } from 'lucide-react'
 
 function ServiceNetworkCanvas({ alertActive }: { alertActive: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const animRef = useRef<number>(0)
   const alertRef = useRef(false)
+  const [layout, setLayout] = useState<any>(null)
 
   useEffect(() => { alertRef.current = alertActive }, [alertActive])
 
@@ -16,35 +18,46 @@ function ServiceNetworkCanvas({ alertActive }: { alertActive: boolean }) {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    const resize = () => {
-      const dpr = window.devicePixelRatio || 1
-      canvas.width = canvas.offsetWidth * dpr
-      canvas.height = canvas.offsetHeight * dpr
-      ctx.scale(dpr, dpr)
-    }
-    resize()
-    window.addEventListener('resize', resize)
-
-    // Network graph nodes
     const getLayout = (W: number, H: number) => {
       const cx = W / 2
       const cy = H / 2
       return {
         core: { x: cx, y: cy, label: 'TankPulse\nAI Core', color: '#FFC400', r: 32, type: 'core' },
         nodes: [
-          { x: cx - 180, y: cy - 100, label: 'Homes', icon: '🏠', color: '#3B82F6', r: 22, vendorNear: true },
-          { x: cx + 180, y: cy - 80, label: 'Buildings', icon: '🏢', color: '#3B82F6', r: 22, vendorNear: false },
-          { x: cx - 150, y: cy + 120, label: 'Hotels', icon: '🏨', color: '#06B6D4', r: 22, vendorNear: false },
-          { x: cx + 160, y: cy + 110, label: 'Municipal', icon: '🏛️', color: '#06B6D4', r: 22, vendorNear: true },
-          { x: cx, y: cy - 160, label: 'Industry', icon: '🏭', color: '#8B5CF6', r: 22, vendorNear: false },
+          { x: cx - 180, y: cy - 100, label: 'Homes', icon: Home, color: '#3B82F6', r: 22, vendorNear: true },
+          { x: cx + 180, y: cy - 80, label: 'Buildings', icon: Building2, color: '#3B82F6', r: 22, vendorNear: false },
+          { x: cx - 150, y: cy + 120, label: 'Hotels', icon: Hotel, color: '#06B6D4', r: 22, vendorNear: false },
+          { x: cx + 160, y: cy + 110, label: 'Municipal', icon: Landmark, color: '#06B6D4', r: 22, vendorNear: true },
+          { x: cx, y: cy - 160, label: 'Industry', icon: Factory, color: '#8B5CF6', r: 22, vendorNear: false },
         ],
         vendors: [
-          { x: cx - 260, y: cy - 20, label: 'Vendor A', color: '#FFC400', r: 18, status: 'dispatched' },
-          { x: cx + 250, y: cy + 30, label: 'Vendor B', color: '#10B981', r: 18, status: 'available' },
-          { x: cx - 80, y: cy + 180, label: 'Vendor C', color: '#FFC400', r: 18, status: 'enroute' },
+          { x: cx - 260, y: cy - 20, label: 'Vendor A', icon: Car, color: '#FFC400', r: 18, status: 'dispatched' },
+          { x: cx + 250, y: cy + 30, label: 'Vendor B', icon: Wrench, color: '#10B981', r: 18, status: 'available' },
+          { x: cx - 80, y: cy + 180, label: 'Vendor C', icon: Car, color: '#FFC400', r: 18, status: 'enroute' },
         ],
       }
     }
+
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1
+      canvas.width = canvas.offsetWidth * dpr
+      canvas.height = canvas.offsetHeight * dpr
+      ctx.scale(dpr, dpr)
+      const currentLayout = getLayout(canvas.offsetWidth, canvas.offsetHeight)
+      setLayout(currentLayout)
+      // Store layout on canvas object or closure for draw loop?
+      // Better to use a mutable ref for the layout used in draw loop to avoid effect re-run?
+      // Actually, we can just re-calculate layout in draw loop or store it in a ref.
+      // But we need state to render DOM nodes.
+      // Let's use a ref for the draw loop layout.
+      layoutRef.current = currentLayout
+    }
+
+    // We need a ref to access layout inside draw loop without dependency issues
+    const layoutRef = { current: getLayout(canvas.offsetWidth, canvas.offsetHeight) }
+
+    resize()
+    window.addEventListener('resize', resize)
 
     let pulseParticles: Array<{ x: number; y: number; tx: number; ty: number; progress: number; speed: number; color: string; alert: boolean }> = []
     let alertPulse = 0
@@ -54,8 +67,10 @@ function ServiceNetworkCanvas({ alertActive }: { alertActive: boolean }) {
       const t = timestamp / 1000
       const W = canvas.offsetWidth
       const H = canvas.offsetHeight
-      const layout = getLayout(W, H)
-      const { core, nodes, vendors } = layout
+      // Use the layout ref for drawing
+      // If layoutRef is not updated by resize (because resize sets state), we might be lagging.
+      // But resize() updates layoutRef.current.
+      const { core, nodes, vendors } = layoutRef.current
 
       ctx.clearRect(0, 0, W, H)
 
@@ -69,7 +84,6 @@ function ServiceNetworkCanvas({ alertActive }: { alertActive: boolean }) {
       const isAlert = alertRef.current
       if (isAlert && !lastAlertState) {
         alertPulse = t
-        // Spawn alert particles from first node to first vendor
         pulseParticles.push({
           x: nodes[0].x, y: nodes[0].y,
           tx: vendors[0].x, ty: vendors[0].y,
@@ -91,7 +105,6 @@ function ServiceNetworkCanvas({ alertActive }: { alertActive: boolean }) {
         ctx.lineWidth = 1
         ctx.stroke()
 
-        // Traveling dot
         const dotX = core.x + (node.x - core.x) * phase
         const dotY = core.y + (node.y - core.y) * phase
         const dotGrd = ctx.createRadialGradient(dotX, dotY, 0, dotX, dotY, 4)
@@ -119,7 +132,6 @@ function ServiceNetworkCanvas({ alertActive }: { alertActive: boolean }) {
         })
       })
 
-      // Alert pulse ring around node
       if (isAlert) {
         const elapsed = t - alertPulse
         for (let r = 0; r < 3; r++) {
@@ -134,7 +146,6 @@ function ServiceNetworkCanvas({ alertActive }: { alertActive: boolean }) {
         }
       }
 
-      // Update and draw pulse particles
       pulseParticles = pulseParticles.filter(p => p.progress < 1)
       pulseParticles.forEach(p => {
         p.progress = Math.min(1, p.progress + p.speed * 0.016)
@@ -149,7 +160,6 @@ function ServiceNetworkCanvas({ alertActive }: { alertActive: boolean }) {
         ctx.fill()
       })
 
-      // Spawn regular traffic particles
       if (Math.random() < 0.03) {
         const nodeIdx = Math.floor(Math.random() * nodes.length)
         pulseParticles.push({
@@ -160,71 +170,7 @@ function ServiceNetworkCanvas({ alertActive }: { alertActive: boolean }) {
         })
       }
 
-      // Draw vendor nodes
-      vendors.forEach((vendor) => {
-        const isDispatch = isAlert && vendor.status === 'dispatched'
-        const pulse = isDispatch ? (Math.sin(t * 3) + 1) / 2 : (Math.sin(t * 1.5) + 1) / 2 * 0.5
-
-        const grd = ctx.createRadialGradient(vendor.x, vendor.y, 0, vendor.x, vendor.y, 30 + pulse * 10)
-        grd.addColorStop(0, `${isDispatch ? '#FF4444' : vendor.color}50`)
-        grd.addColorStop(1, 'transparent')
-        ctx.fillStyle = grd
-        ctx.beginPath()
-        ctx.arc(vendor.x, vendor.y, 30 + pulse * 10, 0, Math.PI * 2)
-        ctx.fill()
-
-        ctx.beginPath()
-        ctx.arc(vendor.x, vendor.y, vendor.r, 0, Math.PI * 2)
-        ctx.fillStyle = isDispatch ? 'rgba(255,68,68,0.25)' : `${vendor.color}20`
-        ctx.fill()
-        ctx.strokeStyle = isDispatch ? '#FF4444' : vendor.color
-        ctx.lineWidth = 1.5
-        ctx.stroke()
-
-        ctx.fillStyle = '#fff'
-        ctx.font = 'bold 9px Inter, sans-serif'
-        ctx.textAlign = 'center'
-        ctx.fillText(isDispatch ? '🚗' : '🔧', vendor.x, vendor.y + 3)
-
-        // Status label
-        ctx.fillStyle = isDispatch ? '#FF4444' : 'rgba(255,255,255,0.5)'
-        ctx.font = '500 8px Inter, sans-serif'
-        ctx.fillText(isDispatch ? 'Dispatched!' : vendor.status, vendor.x, vendor.y + vendor.r + 14)
-        ctx.fillStyle = 'rgba(255,255,255,0.6)'
-        ctx.font = '600 8px Inter, sans-serif'
-        ctx.fillText(vendor.label, vendor.x, vendor.y + vendor.r + 25)
-      })
-
-      // Draw infrastructure nodes
-      nodes.forEach((node) => {
-        const pulse = (Math.sin(t * 1.2 + nodes.indexOf(node)) + 1) / 2
-        const isAlertNode = isAlert && node === nodes[0]
-
-        const grd = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, 28 + pulse * 8)
-        grd.addColorStop(0, `${isAlertNode ? '#FF4444' : node.color}40`)
-        grd.addColorStop(1, 'transparent')
-        ctx.fillStyle = grd
-        ctx.beginPath()
-        ctx.arc(node.x, node.y, 28 + pulse * 8, 0, Math.PI * 2)
-        ctx.fill()
-
-        ctx.beginPath()
-        ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2)
-        ctx.fillStyle = `${node.color}15`
-        ctx.fill()
-        ctx.strokeStyle = isAlertNode ? '#FF4444' : node.color
-        ctx.lineWidth = 1.5
-        ctx.stroke()
-
-        ctx.font = '12px Arial'
-        ctx.textAlign = 'center'
-        ctx.fillText(node.icon, node.x, node.y + 4)
-        ctx.fillStyle = 'rgba(255,255,255,0.6)'
-        ctx.font = '600 8px Inter, sans-serif'
-        ctx.fillText(node.label, node.x, node.y + node.r + 14)
-      })
-
-      // Draw core
+      // Draw core glow only
       const corePulse = (Math.sin(t * 0.8) + 1) / 2
       const coreGrd = ctx.createRadialGradient(core.x, core.y, 0, core.x, core.y, 50 + corePulse * 15)
       coreGrd.addColorStop(0, 'rgba(255,196,0,0.25)')
@@ -266,7 +212,60 @@ function ServiceNetworkCanvas({ alertActive }: { alertActive: boolean }) {
     }
   }, [])
 
-  return <canvas ref={canvasRef} className="w-full h-full" style={{ display: 'block' }} />
+  return (
+    <div className="relative w-full h-full">
+      <canvas ref={canvasRef} className="w-full h-full block" />
+      {layout && (
+        <>
+          {layout.nodes.map((node: any, i: number) => (
+            <div
+              key={i}
+              className="absolute flex flex-col items-center justify-center transform -translate-x-1/2 -translate-y-1/2"
+              style={{ left: node.x, top: node.y }}
+            >
+              <div
+                className="flex items-center justify-center rounded-full bg-navy-900 border"
+                style={{
+                  width: node.r * 2,
+                  height: node.r * 2,
+                  borderColor: node.color,
+                  backgroundColor: 'rgba(11,18,32,0.9)'
+                }}
+              >
+                <node.icon className="w-5 h-5" style={{ color: node.color }} />
+              </div>
+              <div className="mt-2 text-center">
+                <div className="text-[10px] font-bold text-white text-shadow-sm">{node.label}</div>
+              </div>
+            </div>
+          ))}
+          {layout.vendors.map((vendor: any, i: number) => (
+            <div
+              key={i}
+              className="absolute flex flex-col items-center justify-center transform -translate-x-1/2 -translate-y-1/2"
+              style={{ left: vendor.x, top: vendor.y }}
+            >
+              <div
+                className="flex items-center justify-center rounded-full bg-navy-900 border"
+                style={{
+                  width: vendor.r * 2,
+                  height: vendor.r * 2,
+                  borderColor: vendor.status === 'dispatched' && alertActive ? '#FF4444' : vendor.color,
+                  backgroundColor: 'rgba(11,18,32,0.9)'
+                }}
+              >
+                <vendor.icon className="w-4 h-4" style={{ color: vendor.status === 'dispatched' && alertActive ? '#FF4444' : vendor.color }} />
+              </div>
+              <div className="mt-2 text-center">
+                <div className="text-[9px] font-bold text-white/50">{vendor.status === 'dispatched' && alertActive ? 'Dispatched!' : vendor.status}</div>
+                <div className="text-[9px] font-bold text-white">{vendor.label}</div>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  )
 }
 
 export default function ServiceLayer() {
@@ -288,10 +287,10 @@ export default function ServiceLayer() {
   }
 
   const statusMessages = {
-    idle: { text: 'System Normal · All nodes healthy', color: '#10B981', icon: '✓' },
-    detecting: { text: 'Anomaly Detected · Classifying threat...', color: '#FF4444', icon: '⚠️' },
-    dispatched: { text: 'Service Dispatched · Vendor en route', color: '#FFC400', icon: '🚗' },
-    resolved: { text: 'Issue Resolved · Closed-loop complete', color: '#10B981', icon: '✅' },
+    idle: { text: 'System Normal · All nodes healthy', color: '#10B981', icon: CheckCircle },
+    detecting: { text: 'Anomaly Detected · Classifying threat...', color: '#FF4444', icon: AlertTriangle },
+    dispatched: { text: 'Service Dispatched · Vendor en route', color: '#FFC400', icon: Car },
+    resolved: { text: 'Issue Resolved · Closed-loop complete', color: '#10B981', icon: CheckCircle2 },
   }
 
   return (
@@ -325,18 +324,18 @@ export default function ServiceLayer() {
           {/* 5-point service story */}
           <div className="flex flex-wrap justify-center gap-3 mb-2">
             {[
-              { icon: '🔍', label: 'On-site Inspection & Water Audit' },
-              { icon: '📐', label: 'Custom Infrastructure Planning' },
-              { icon: '🔩', label: 'System Redesign & Innovation' },
-              { icon: '🤖', label: 'Predictive Maintenance Integration' },
-              { icon: '🌐', label: 'Closed Vendor Resolution Network' },
+              { icon: Search, label: 'On-site Inspection & Water Audit' },
+              { icon: Ruler, label: 'Custom Infrastructure Planning' },
+              { icon: Settings, label: 'System Redesign & Innovation' },
+              { icon: Bot, label: 'Predictive Maintenance Integration' },
+              { icon: Globe, label: 'Closed Vendor Resolution Network' },
             ].map((item, i) => (
               <div
                 key={i}
                 className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"
                 style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', color: 'rgba(255,255,255,0.85)' }}
               >
-                <span>{item.icon}</span>
+                <item.icon className="w-4 h-4" />
                 <span>{item.label}</span>
               </div>
             ))}
@@ -369,7 +368,10 @@ export default function ServiceLayer() {
                   className="flex items-center gap-2 text-sm font-semibold"
                   style={{ color: statusMessages[dispatchStatus].color }}
                 >
-                  <span>{statusMessages[dispatchStatus].icon}</span>
+                  {(() => {
+                    const Icon = statusMessages[dispatchStatus].icon
+                    return <Icon className="w-4 h-4" />
+                  })()}
                   <span>{statusMessages[dispatchStatus].text}</span>
                 </motion.div>
               </AnimatePresence>
@@ -404,19 +406,19 @@ export default function ServiceLayer() {
         >
           {[
             {
-              icon: '🔍',
+              icon: Search,
               title: 'Inspect & Audit',
               desc: 'On-site water audits, tank inspection, and infrastructure survey — we see what sensors alone cannot',
               color: '#FFC400',
             },
             {
-              icon: '📐',
+              icon: Ruler,
               title: 'Design & Build',
               desc: 'Custom infrastructure planning, system redesign, and innovation — not just monitoring but engineering real solutions',
               color: '#3B82F6',
             },
             {
-              icon: '✅',
+              icon: CheckCircle2,
               title: 'Maintain & Resolve',
               desc: 'Closed vendor network dispatches certified teams automatically — issue detected, vendor triggered, loop closed',
               color: '#10B981',
@@ -430,7 +432,7 @@ export default function ServiceLayer() {
               className="glass-card p-6 flex flex-col gap-3"
               style={{ borderColor: `${card.color}20` }}
             >
-              <span className="text-3xl">{card.icon}</span>
+              <card.icon className="w-8 h-8 mb-2" style={{ color: card.color }} />
               <h3 className="text-base font-bold text-white">{card.title}</h3>
               <p className="text-sm text-text-secondary leading-relaxed">{card.desc}</p>
               <div className="h-0.5 w-12 rounded-full" style={{ background: card.color }} />

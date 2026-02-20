@@ -2,13 +2,19 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'TankPulse — AI Water Intelligence Platform',
-  description: 'Real-time AI-powered water monitoring and tank management. Know your water levels before they become problems.',
-  keywords: 'TankPulse, water monitoring, AI, IoT, smart tank, water management',
+  title: 'Hyrowah Technologies',
+  description: 'AI Water Intelligence Platform by Hyrowah Technologies. Real-time monitoring and tank management.',
+  keywords: 'Hyrowah Technologies, TankPulse, water monitoring, AI, IoT, smart tank, water management',
+  icons: {
+    icon: '/images/Hyrowah_logo.png',
+    shortcut: '/images/Hyrowah_logo.png',
+    apple: '/images/Hyrowah_logo.png',
+  },
   openGraph: {
-    title: 'TankPulse — AI Water Intelligence Platform',
-    description: 'Real-time AI-powered water monitoring and tank management.',
+    title: 'Hyrowah Technologies',
+    description: 'AI Water Intelligence Platform by Hyrowah Technologies.',
     type: 'website',
+    images: ['/images/Hyrowah_logo.png'],
   },
 }
 
